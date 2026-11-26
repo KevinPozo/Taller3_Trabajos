@@ -1,0 +1,9 @@
+# Modelos y tokenizadores descargables
+modelos/*
+!modelos/README.md
+*.onnx
+*.onnx_data
+*.gguf
+*.bin
+*.safetensors
+tokenizer.json

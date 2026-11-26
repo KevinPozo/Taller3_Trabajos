@@ -1,0 +1,38 @@
+# Gradle & compilados
+.gradle/
+**/build/
+**/out/
+**/target/
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Modelos de IA, pesos y archivos descargables pesados
+**/modelos/*
+!**/modelos/README.md
+*.onnx
+*.onnx_data
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+tokenizer.json
+tokenizer_config.json
+
+# Paquetes / instaladores descargables
+*.zip
+*.tar.gz
+*.tgz
+*.deb
+*.rpm
+*.AppImage
+
+# Variables locales / secretos
+.env
+*.env
+
+# IDEs y sistema operativo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

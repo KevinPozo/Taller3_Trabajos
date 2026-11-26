@@ -1,0 +1,9 @@
+POST http://localhost:8090/chat
+Content-Type: application/json
+Accept: application/json
+
+{
+  "mensaje": "que temas se ven en la materia de programacion distribuida?"
+}
+
+###

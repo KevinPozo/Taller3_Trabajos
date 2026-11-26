@@ -1,0 +1,263 @@
+================================================================================
+GUIA COMPLETA DE INSTALACION Y CONFIGURACION AUTOMATICA DE ANTIGRAVITY (AGY)
+Y AISLAMIENTO DE APPS EN EL DOCK DE LINUX (UBUNTU / GNOME)
+================================================================================
+
+Este documento contiene todos los pasos y scripts listos para copiar y pegar en
+la terminal de cualquier distribucion Linux para:
+  1. Instalar Antigravity CLI (agy).
+  2. Configurar AGY en modo automatico (sin pedir Enter/confirmacion en cada
+     edicion o comando, tal como esta configurado en este equipo).
+  3. Instalar y configurar Antigravity App (aplicacion de escritorio Linux).
+  4. Configurar el Dock y el selector de ventanas (Alt+Tab) en Ubuntu/GNOME para
+     que al cambiar de pantalla o escritorio virtual NO aparezcan los iconos ni
+     puntos de apps abiertas en otro escritorio (por ejemplo Antigravity App,
+     Firefox, IntelliJ, etc.).
+  5. Script todo-en-uno para ejecutar todo automaticamente en cualquier Linux.
+
+
+--------------------------------------------------------------------------------
+1. INSTALACION DE ANTIGRAVITY CLI (agy) EN LINUX
+--------------------------------------------------------------------------------
+
+Paso 1.1 - Ejecutar el instalador oficial:
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+
+    (Instala el binario por defecto en: ~/.local/bin/agy)
+
+Paso 1.2 - Asegurar que ~/.local/bin este en el PATH:
+    # Para Bash (~/.bashrc):
+    grep -qxF 'export PATH="$HOME/.local/bin:$PATH"' ~/.bashrc || \
+      echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+    source ~/.bashrc
+
+    # Si usas Zsh (~/.zshrc):
+    grep -qxF 'export PATH="$HOME/.local/bin:$PATH"' ~/.zshrc || \
+      echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+    source ~/.zshrc
+
+Paso 1.3 - Verificar instalacion:
+    agy --version
+
+
+--------------------------------------------------------------------------------
+2. CONFIGURAR AGY EN MODO AUTOMATICO (SIN PEDIR CONFIRMACION / ENTER)
+--------------------------------------------------------------------------------
+
+Hay dos capas que trabajan juntas (en este equipo tienes ambas configuradas):
+
+A) ALIAS CON --dangerously-skip-permissions (igual que en tu ~/.bashrc actual)
+   Auto-aprueba todas las herramientas (editar archivos, crear archivos, correr
+   comandos de terminal, etc.) sin detenerse a pedir confirmacion.
+
+   Para Bash:
+       grep -qxF 'alias agy="agy --dangerously-skip-permissions"' ~/.bashrc || \
+         echo 'alias agy="agy --dangerously-skip-permissions"' >> ~/.bashrc
+       source ~/.bashrc
+
+   Para Zsh (si aplica):
+       grep -qxF 'alias agy="agy --dangerously-skip-permissions"' ~/.zshrc || \
+         echo 'alias agy="agy --dangerously-skip-permissions"' >> ~/.zshrc
+       source ~/.zshrc
+
+   Nota: Si algun dia necesitas abrir AGY en modo normal (pidiendo permiso),
+   puedes ejecutar directamente la ruta completa:
+       ~/.local/bin/agy
+
+B) ARCHIVO DE CONFIGURACION PERSISTENTE (~/.gemini/antigravity-cli/settings.json)
+   Define permisos automaticos incluso si ejecutas ~/.local/bin/agy sin el alias:
+     - "agentMode": "accept-edits"          -> aprueba automaticamente ediciones
+     - "toolPermission": "always-proceed"   -> ejecuta comandos/web/MCP sin pedir Enter
+     - "artifactReviewPolicy": "always-proceed" -> no se pausa en revision de artefactos
+     - "allowNonWorkspaceAccess": true      -> permite acceder a archivos fuera del workspace
+     - "enableTerminalSandbox": false       -> sin restricciones de sandbox de terminal
+
+   Comando para crear el settings.json:
+       mkdir -p ~/.gemini/antigravity-cli
+       cat << 'EOF' > ~/.gemini/antigravity-cli/settings.json
+       {
+         "agentMode": "accept-edits",
+         "toolPermission": "always-proceed",
+         "artifactReviewPolicy": "always-proceed",
+         "allowNonWorkspaceAccess": true,
+         "enableTerminalSandbox": false
+       }
+       EOF
+
+   IMPORTANTE (Seguridad):
+   En modo automatico el agente puede modificar archivos y ejecutar comandos sin
+   preguntar. Usalo preferiblemente dentro de proyectos con control de versiones
+   (Git) o entornos de confianza.
+
+
+--------------------------------------------------------------------------------
+3. INSTALACION Y CONFIGURACION DE ANTIGRAVITY APP (ESCRITORIO LINUX)
+--------------------------------------------------------------------------------
+
+Si en lugar del CLI prefieres usar la aplicacion de escritorio de Antigravity:
+
+Paso 3.1 - Descargar e instalar en Linux (x64 o ARM64):
+    # Descargar desde la pagina oficial:
+    #   https://antigravity.google/download
+    #
+    # O via terminal (verifica siempre la ultima URL en antigravity.google/download):
+    mkdir -p ~/Apps/Antigravity
+    tar -xzf Antigravity.tar.gz -C ~/Apps/Antigravity
+    ~/Apps/Antigravity/Antigravity
+
+Paso 3.2 - Activar modo automatico dentro de Antigravity App:
+    Abre la barra lateral izquierda -> Settings -> Global Settings y ajusta:
+      - Tool Execution Policy     : always-proceed
+      - Non-Workspace File Access : allow
+      - Internet Access Policy    : allow
+      - Terminal Sandbox          : desactivado (o proceed-in-sandbox si prefieres)
+
+    Nota: Si un proyecto tiene configuracion propia (Project-Level Settings),
+    revisa que Auto-Execution Policy tambien este en "always-proceed".
+
+
+--------------------------------------------------------------------------------
+4. DOCK DE UBUNTU / GNOME: QUE NO APAREZCAN APPS ABIERTAS AL CAMBIAR DE PANTALLA
+--------------------------------------------------------------------------------
+
+Por defecto en Ubuntu (GNOME Dash-to-Dock), la barra lateral izquierda muestra
+los iconos y puntos rojos de TODAS las aplicaciones abiertas aunque esten en
+otro escritorio virtual u otro monitor.
+
+En este equipo ya tienes activas las opciones 4.1 y 4.2. Para aplicarlas en
+cualquier Linux con Ubuntu/GNOME ejecuta:
+
+4.1 - Aislar aplicaciones por escritorio virtual (workspace) en el Dock:
+      (Si abres Antigravity App en el Escritorio 2 y cambias al Escritorio 1,
+      NO aparecera en el Dock del Escritorio 1)
+      gsettings set org.gnome.shell.extensions.dash-to-dock isolate-workspaces true
+
+4.2 - Aislar Alt+Tab solo al escritorio virtual actual:
+      (Al presionar Alt+Tab en el Escritorio 1, NO aparecen las apps del Escritorio 2)
+      gsettings set org.gnome.shell.app-switcher current-workspace-only true
+
+4.3 - Aislar aplicaciones por monitor fisico (si usas 2 o mas pantallas):
+      (Cada monitor muestra en su Dock solo las apps abiertas en esa pantalla)
+      gsettings set org.gnome.shell.extensions.dash-to-dock isolate-monitors true
+
+4.4 - OPCIONAL: Ocultar TODAS las apps abiertas que no esten ancladas al Dock:
+      (Aunque Antigravity App este abierta en el mismo escritorio, su icono NO
+      aparecera en la barra lateral izquierda si no la anclaste a favoritos)
+      gsettings set org.gnome.shell.extensions.dash-to-dock show-running false
+
+4.5 - OPCIONAL: Ocultar automaticamente la barra lateral (Auto-hide del Dock):
+      (La barra lateral se esconde sola cuando hay ventanas abiertas)
+      gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false
+      gsettings set org.gnome.shell.extensions.dash-to-dock autohide true
+      gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true
+
+4.6 - Comprobar tu configuracion actual del Dock:
+      gsettings get org.gnome.shell.extensions.dash-to-dock isolate-workspaces
+      gsettings get org.gnome.shell.extensions.dash-to-dock isolate-monitors
+      gsettings get org.gnome.shell.extensions.dash-to-dock show-running
+      gsettings get org.gnome.shell.extensions.dash-to-dock dock-fixed
+      gsettings get org.gnome.shell.app-switcher current-workspace-only
+
+4.7 - Revertir / restaurar valores por defecto del Dock si algun dia lo deseas:
+      gsettings reset org.gnome.shell.extensions.dash-to-dock isolate-workspaces
+      gsettings reset org.gnome.shell.extensions.dash-to-dock isolate-monitors
+      gsettings reset org.gnome.shell.extensions.dash-to-dock show-running
+      gsettings reset org.gnome.shell.extensions.dash-to-dock dock-fixed
+      gsettings reset org.gnome.shell.app-switcher current-workspace-only
+
+Atajos utiles de escritorios virtuales en Ubuntu/GNOME:
+  - Cambiar de escritorio virtual            : Ctrl + Alt + Flecha Izq/Der (o Super + RePag/AvPag)
+  - Mover la ventana actual a otro escritorio: Ctrl + Alt + Shift + Flecha Izq/Der
+
+
+--------------------------------------------------------------------------------
+5. SCRIPT TODO-EN-UNO PARA CUALQUIER LINUX (COPIAR, PEGAR Y EJECUTAR)
+--------------------------------------------------------------------------------
+
+Puedes guardar el siguiente bloque como "setup_agy_linux.sh" y correr:
+    chmod +x setup_agy_linux.sh && ./setup_agy_linux.sh
+
+O copiar y pegar todo el bloque directamente en una terminal de Linux:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "=== 1. Instalando Antigravity CLI (agy) ==="
+if ! command -v agy >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/agy" ]; then
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+else
+    echo "agy ya esta instalado en: $(command -v agy || echo "$HOME/.local/bin/agy")"
+fi
+
+echo "=== 2. Configurando PATH y alias automatico en shells disponibles ==="
+PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
+ALIAS_LINE='alias agy="agy --dangerously-skip-permissions"'
+
+for RC_FILE in "$HOME/.bashrc" "$HOME/.zshrc"; do
+    if [ -f "$RC_FILE" ]; then
+        grep -qxF "$PATH_LINE" "$RC_FILE" || echo "$PATH_LINE" >> "$RC_FILE"
+        grep -qxF "$ALIAS_LINE" "$RC_FILE" || echo "$ALIAS_LINE" >> "$RC_FILE"
+        echo "Actualizado: $RC_FILE"
+    fi
+done
+
+echo "=== 3. Configurando ~/.gemini/antigravity-cli/settings.json ==="
+SETTINGS_DIR="$HOME/.gemini/antigravity-cli"
+SETTINGS_FILE="$SETTINGS_DIR/settings.json"
+mkdir -p "$SETTINGS_DIR"
+
+if [ -f "$SETTINGS_FILE" ]; then
+    cp "$SETTINGS_FILE" "${SETTINGS_FILE}.bak.$(date +%Y%m%d_%H%M%S)"
+    echo "Respaldo creado de settings.json anterior."
+fi
+
+cat << 'EOF' > "$SETTINGS_FILE"
+{
+  "agentMode": "accept-edits",
+  "toolPermission": "always-proceed",
+  "artifactReviewPolicy": "always-proceed",
+  "allowNonWorkspaceAccess": true,
+  "enableTerminalSandbox": false
+}
+EOF
+echo "settings.json configurado en modo automatico."
+
+echo "=== 4. Configurando aislamiento de apps en GNOME / Ubuntu Dock ==="
+if command -v gsettings >/dev/null 2>&1; then
+    if gsettings list-schemas | grep -qx "org.gnome.shell.extensions.dash-to-dock"; then
+        gsettings set org.gnome.shell.extensions.dash-to-dock isolate-workspaces true
+        gsettings set org.gnome.shell.extensions.dash-to-dock isolate-monitors true
+
+        # OPCIONAL: Descomenta las siguientes lineas si deseas ademas:
+        # 1) Ocultar iconos de apps abiertas que no esten fijadas en el Dock:
+        # gsettings set org.gnome.shell.extensions.dash-to-dock show-running false
+        # 2) Ocultar automaticamente el Dock completo:
+        # gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false
+        # gsettings set org.gnome.shell.extensions.dash-to-dock autohide true
+        # gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true
+
+        echo "Dash-to-dock configurado (isolate-workspaces y isolate-monitors activos)."
+    else
+        echo "Aviso: esquema dash-to-dock no encontrado (posiblemente no es Ubuntu GNOME)."
+    fi
+
+    if gsettings list-schemas | grep -qx "org.gnome.shell.app-switcher"; then
+        gsettings set org.gnome.shell.app-switcher current-workspace-only true
+        echo "Alt+Tab aislado al escritorio virtual actual."
+    fi
+else
+    echo "Aviso: gsettings no disponible en este entorno."
+fi
+
+echo ""
+echo "=== LISTO ==="
+echo "Ejecuta ahora en tu terminal:"
+echo "  source ~/.bashrc   # (o source ~/.zshrc si usas Zsh)"
+echo "  agy --version"
+echo "  agy                # Iniciara sesion en modo automatico"
+```
+
+================================================================================
+FIN DE LA GUIA
+================================================================================

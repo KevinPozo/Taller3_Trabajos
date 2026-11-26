@@ -1,0 +1,4 @@
+GET http://localhost:8090/chat?mensaje=que es springai?
+Accept: application/json
+
+###

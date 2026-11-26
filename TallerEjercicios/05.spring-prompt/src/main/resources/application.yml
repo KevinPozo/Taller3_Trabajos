@@ -1,0 +1,15 @@
+server:
+  port: 8090
+
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:no-key}
+      base-url: ${OPENAI_BASE_URL:http://localhost:8080}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gemma}
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: DEBUG
