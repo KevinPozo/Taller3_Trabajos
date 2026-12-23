@@ -1,0 +1,32 @@
+server:
+  port: 8092
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taller3
+    username: postgres
+    password: postgres
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:no-key}
+      base-url: ${OPENAI_BASE_URL:http://localhost:8080}
+      chat:
+        timeout: 5m
+        options:
+          model: ${OPENAI_MODEL:gemma}
+    embedding:
+      transformer:
+        onnx:
+          model-uri: classpath:models/model.onnx
+        tokenizer:
+          uri: classpath:models/tokenizer.json
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 384
+        initialize-schema: true
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: DEBUG

@@ -1,0 +1,22 @@
+server:
+  port: 8091
+
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:no-key}
+      base-url: ${OPENAI_BASE_URL:http://localhost:8080}
+      chat:
+        timeout: 5m
+        options:
+          model: ${OPENAI_MODEL:gemma}
+    vectorstore:
+      qdrant:
+        host: localhost
+        port: 6334
+        collection-name: test-rag
+        initialize-schema: true
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: DEBUG

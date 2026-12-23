@@ -1,0 +1,2 @@
+Modelo ONNX: https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx
+Tokenizer JSON: https://huggingface.co/intfloat/multilingual-e5-small/tree/main
