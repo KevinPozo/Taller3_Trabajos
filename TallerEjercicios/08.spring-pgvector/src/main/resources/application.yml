@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/taller3
+    url: jdbc:postgresql://localhost:5432/taller3?sslmode=disable
     username: postgres
     password: postgres
   ai:

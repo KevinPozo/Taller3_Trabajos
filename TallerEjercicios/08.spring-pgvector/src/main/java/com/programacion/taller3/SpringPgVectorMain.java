@@ -9,11 +9,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 
-import java.io.FileInputStream;
-import java.io.InputStream;
 import java.util.List;
 
 @SpringBootApplication
@@ -25,13 +23,9 @@ public class SpringPgVectorMain {
     @Bean
     public CommandLineRunner runner(VectorStore vectorStore) {
         return args -> {
-            String pdfPath = "C:/Users/kevin/Downloads/Taller3_Trabajos/TallerEjercicios/07.spring-rag/src/main/java/com/programacion/taller3/RAG/2023-10-24-INSTRUCTIVO GENERAL DE TITULACIÓN DE GRADO-signed.pdf";
-            List<Document> documents;
-            try (InputStream pdfInputStream = new FileInputStream(pdfPath)) {
-                Resource pdfResource = new InputStreamResource(pdfInputStream);
-                PagePdfDocumentReader reader = new PagePdfDocumentReader(pdfResource);
-                documents = reader.get();
-            }
+            Resource pdfResource = new ClassPathResource("RAG/2023-10-24-INSTRUCTIVO GENERAL DE TITULACIÓN DE GRADO-signed.pdf");
+            PagePdfDocumentReader reader = new PagePdfDocumentReader(pdfResource);
+            List<Document> documents = reader.get();
 
             TokenTextSplitter splitter = TokenTextSplitter.builder()
                     .withChunkSize(300)
